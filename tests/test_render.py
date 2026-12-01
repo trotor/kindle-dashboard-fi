@@ -67,7 +67,11 @@ def test_no_tomorrow_shows_text_and_no_bars():
     cx, cy = (x_mid + CHART_X1) // 2, (CHART_Y0 + CHART_Y1) // 2
     text_box = (cx - 150, cy - 50, cx + 150, cy + 50)
     with_text = img.crop(text_box).histogram()[0]
-    with_bars = render(sample_state()).crop(text_box).histogram()[0]
+    from saasahko.render import day_average
+    bars = render(sample_state())
+    y_avg = value_y(day_average(PRICES_TOMORROW), TOP, BOTTOM)
+    ImageDraw.Draw(bars).rectangle((cx - 150, y_avg - 8, cx + 150, y_avg + 8), fill=255)  # dotted average
+    with_bars = bars.crop(text_box).histogram()[0]
     assert with_text > 500
     assert with_bars == 0
 
@@ -277,3 +281,39 @@ def test_run_labels_shorten_to_fit_and_never_overlap():
     assert [t for _, t in two] == ["07–10", "16–20"]
     (l0, r0), (l1, r1) = [(cx - d.textlength(t, font=f) / 2, cx + d.textlength(t, font=f) / 2) for cx, t in two]
     assert r0 < l1
+
+
+# --- keskihinta / daily average ------------------------------------------------
+
+def test_day_average_skips_missing_hours():
+    from saasahko.render import day_average
+    assert day_average([2.0, None, 4.0]) == 3.0
+    assert day_average([None, None]) is None
+
+
+def _avg_row(img, first, avg, top, bottom):
+    from saasahko.render import _hour_x
+    y = value_y(avg, top, bottom)
+    x0 = _hour_x(first + 12)
+    return [img.getpixel((x, y)) for x in range(x0, x0 + 60)]
+
+
+def test_average_line_dotted_over_each_day():
+    from saasahko.render import day_average
+    img = render(_pricy(price_limit=15.0))
+    top, bottom, _ = axis_bounds(PRICES_TODAY + PRICY_TOMORROW, headroom=1.2)
+    for first, day in ((0, PRICES_TODAY), (24, PRICY_TOMORROW)):
+        row = _avg_row(img, first, day_average(day), top, bottom)
+        assert row.count(BLACK_PX) >= 20 and 255 in row  # dots with white gaps
+
+
+def test_no_tomorrow_average_before_prices_published():
+    from saasahko.render import day_average
+    state = sample_state(prices_tomorrow=[None] * 24, cheapest_tomorrow=set())
+    img = render(state)
+    top, bottom, _ = axis_bounds(PRICES_TODAY)
+    row = _avg_row(img, 24, day_average(PRICES_TODAY), top, bottom)
+    assert BLACK_PX not in row
+
+
+BLACK_PX = 0

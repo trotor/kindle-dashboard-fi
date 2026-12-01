@@ -274,6 +274,8 @@ def _draw_chart(img: Image.Image, d: ImageDraw.ImageDraw, s: DashboardState) -> 
         if nearest * px_per_c >= 28:
             d.text((CHART_X0 - 10, y_limit), _num(limit), font=_font(26, True), fill=BLACK, anchor="rm")
 
+    _draw_averages(d, s, top, bottom)
+
     x_now = _hour_x(s.now_local.hour + s.now_local.minute / 60)
     for y in range(CHART_Y0, CHART_Y1, 20):
         d.line((x_now, y, x_now, min(y + 11, CHART_Y1)), fill=BLACK, width=3)
@@ -292,6 +294,39 @@ def _draw_chart(img: Image.Image, d: ImageDraw.ImageDraw, s: DashboardState) -> 
     for k, label in enumerate(labels):
         anchor = "la" if k == 0 else "ra" if k == len(labels) - 1 else "ma"
         d.text((_hour_x(6 * k), 1380), label, font=_font(28), fill=BLACK, anchor=anchor)
+
+
+def day_average(day: list[float | None]) -> float | None:
+    vals = [p for p in day if p is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
+AVG_DOT, AVG_STEP = 4, 14  # dot radius and spacing (px): dotted, unlike the dashed limit line
+
+
+def _draw_averages(d: ImageDraw.ImageDraw, s: DashboardState, top: int, bottom: int) -> None:
+    """Dotted line at each day's average price over that day's half, labelled 'ka x,x'."""
+    days = [(0, s.prices_today)]
+    if day_published(s.prices_tomorrow):
+        days.append((24, s.prices_tomorrow))
+    f = _font(26, True)
+    for first, day in days:
+        avg = day_average(day)
+        if avg is None or not bottom <= avg <= top:
+            continue
+        y = value_y(avg, top, bottom)
+        x0, x1 = _hour_x(first) + AVG_DOT + 2, _hour_x(first + 24) - BAR_GAP - AVG_DOT - 2
+        xs = range(round(x0), round(x1) + 1, AVG_STEP)
+        for x in xs:  # white halo first so the dots show on black and hatched bars too
+            r = AVG_DOT + 2
+            d.ellipse((x - r, y - r, x + r, y + r), fill=WHITE)
+        for x in xs:
+            d.ellipse((x - AVG_DOT, y - AVG_DOT, x + AVG_DOT, y + AVG_DOT), fill=BLACK)
+        text = f"ka {fmt_price(avg)}"
+        lx, ly = _hour_x(first) + 6, y - 8
+        if ly - 26 < CHART_Y0:
+            ly = y + 34
+        d.text((lx, ly), text, font=f, fill=BLACK, anchor="ls", stroke_width=4, stroke_fill=WHITE)
 
 
 LABEL_Y = CHART_Y0 + 18
