@@ -22,7 +22,7 @@ Näytöltä näkee yhdellä silmäyksellä, onko ulkona pakkasta ja mihin kellon
 - **Sähkön pörssihinta tänään ja huomenna** tunneittain (c/kWh, sis. ALV 25,5 %):
   - "nyt"-viiva ja tämän hetken hinta isolla
   - **kipuraja** (oletus 15 c, suunnilleen kiinteän sopimuksen hinta): katkoviiva, tulevien tuntien rajan ylittävä osa viivoitettuna ja kalliit jaksot kellonaikoineen ("07–21 yli 15 c") sekä huippuhinta
-  - **keskihinta**: pisteviiva kunkin päivän keskihinnan kohdalla ("ka 3,4"), josta näkee heti, mitkä tunnit ovat alle päivän keskihinnan
+  - **keskihinta**: pisteviiva näytettyjen tuntien (tänään ja huominen) keskihinnan kohdalla ("ka 7,3"), josta näkee heti, mitkä tunnit ovat alle keskihinnan
   - yhteenveto vasemmalla: huomisen keskihinta, kallein ja halvin tunti, kun hinnat on julkaistu, sitä ennen tämän päivän
   - päivän **3 halvinta tuntia mustalla**. Tänään halvimmat valitaan vain jäljellä olevista tunneista, eli mennyttä halpaa tuntia ei enää tarjota.
   - menneet tunnit vaaleina, negatiiviset hinnat nollaviivan alla

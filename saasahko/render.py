@@ -305,28 +305,23 @@ AVG_DOT, AVG_STEP = 4, 14  # dot radius and spacing (px): dotted, unlike the das
 
 
 def _draw_averages(d: ImageDraw.ImageDraw, s: DashboardState, top: int, bottom: int) -> None:
-    """Dotted line at each day's average price over that day's half, labelled 'ka x,x'."""
-    days = [(0, s.prices_today)]
-    if day_published(s.prices_tomorrow):
-        days.append((24, s.prices_tomorrow))
-    f = _font(26, True)
-    for first, day in days:
-        avg = day_average(day)
-        if avg is None or not bottom <= avg <= top:
-            continue
-        y = value_y(avg, top, bottom)
-        x0, x1 = _hour_x(first) + AVG_DOT + 2, _hour_x(first + 24) - BAR_GAP - AVG_DOT - 2
-        xs = range(round(x0), round(x1) + 1, AVG_STEP)
-        for x in xs:  # white halo first so the dots show on black and hatched bars too
-            r = AVG_DOT + 2
-            d.ellipse((x - r, y - r, x + r, y + r), fill=WHITE)
-        for x in xs:
-            d.ellipse((x - AVG_DOT, y - AVG_DOT, x + AVG_DOT, y + AVG_DOT), fill=BLACK)
-        text = f"ka {fmt_price(avg)}"
-        lx, ly = _hour_x(first) + 6, y - 8
-        if ly - 26 < CHART_Y0:
-            ly = y + 34
-        d.text((lx, ly), text, font=f, fill=BLACK, anchor="ls", stroke_width=4, stroke_fill=WHITE)
+    """One dotted line at the average price of all shown hours (today, plus tomorrow once
+    published), across those hours, labelled 'ka x,x'."""
+    hours = 48 if day_published(s.prices_tomorrow) else 24
+    avg = day_average((s.prices_today + s.prices_tomorrow)[:hours])
+    if avg is None or not bottom <= avg <= top:
+        return
+    y = value_y(avg, top, bottom)
+    x0, x1 = CHART_X0 + AVG_DOT + 2, _hour_x(hours) - BAR_GAP - AVG_DOT - 2
+    xs = range(x0, x1 + 1, AVG_STEP)
+    r = AVG_DOT + 2
+    for x in xs:  # white halo first so the dots show on black and hatched bars too
+        d.ellipse((x - r, y - r, x + r, y + r), fill=WHITE)
+    for x in xs:
+        d.ellipse((x - AVG_DOT, y - AVG_DOT, x + AVG_DOT, y + AVG_DOT), fill=BLACK)
+    ly = y - 8 if y - 34 >= CHART_Y0 else y + 34
+    d.text((CHART_X0 + 6, ly), f"ka {fmt_price(avg)}", font=_font(26, True), fill=BLACK, anchor="ls",
+           stroke_width=4, stroke_fill=WHITE)
 
 
 LABEL_Y = CHART_Y0 + 18

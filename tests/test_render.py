@@ -69,7 +69,7 @@ def test_no_tomorrow_shows_text_and_no_bars():
     with_text = img.crop(text_box).histogram()[0]
     from saasahko.render import day_average
     bars = render(sample_state())
-    y_avg = value_y(day_average(PRICES_TOMORROW), TOP, BOTTOM)
+    y_avg = value_y(day_average(ALL), TOP, BOTTOM)
     ImageDraw.Draw(bars).rectangle((cx - 150, y_avg - 8, cx + 150, y_avg + 8), fill=255)  # dotted average
     with_bars = bars.crop(text_box).histogram()[0]
     assert with_text > 500
@@ -298,13 +298,16 @@ def _avg_row(img, first, avg, top, bottom):
     return [img.getpixel((x, y)) for x in range(x0, x0 + 60)]
 
 
-def test_average_line_dotted_over_each_day():
+def test_one_average_line_over_both_days():
     from saasahko.render import day_average
     img = render(_pricy(price_limit=15.0))
     top, bottom, _ = axis_bounds(PRICES_TODAY + PRICY_TOMORROW, headroom=1.2)
-    for first, day in ((0, PRICES_TODAY), (24, PRICY_TOMORROW)):
-        row = _avg_row(img, first, day_average(day), top, bottom)
+    avg = day_average(PRICES_TODAY + PRICY_TOMORROW)
+    for first in (0, 24):
+        row = _avg_row(img, first, avg, top, bottom)
         assert row.count(BLACK_PX) >= 20 and 255 in row  # dots with white gaps
+    for first, day in ((0, PRICES_TODAY), (24, PRICY_TOMORROW)):  # no per-day lines
+        assert BLACK_PX not in _avg_row(img, first, day_average(day), top, bottom)
 
 
 def test_no_tomorrow_average_before_prices_published():
