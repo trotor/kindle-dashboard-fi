@@ -320,3 +320,24 @@ def test_no_tomorrow_average_before_prices_published():
 
 
 BLACK_PX = 0
+
+
+def test_limit_line_shown_even_when_all_prices_are_below_it():
+    low = [3.0] * 24
+    state = sample_state(prices_today=list(low), prices_tomorrow=list(low), cheapest_today=set(),
+                         cheapest_tomorrow=set(), price_limit=15.0)
+    img = render(state)
+    top, bottom, _ = axis_bounds(low + low, min_top=15.0 * 1.2)
+    assert top > 15
+    y = value_y(15, top, bottom)
+    x0, _ = bar_x(30)
+    row = [img.getpixel((x, y)) for x in range(x0, x0 + 40)]
+    assert 0 in row and any(v > 0 for v in row)  # dashes; gaps show the grey gridline
+
+
+def test_limit_line_labelled_at_right_end():
+    on = render(_pricy(price_limit=15.0))
+    top, bottom, _ = axis_bounds(PRICES_TODAY + PRICY_TOMORROW, headroom=1.2, min_top=18.0)
+    y = value_y(15, top, bottom)
+    box = on.crop((CHART_X1 - 120, y - 30, CHART_X1, y - 4))
+    assert box.histogram()[0] > 50  # "raja 15" text above the line

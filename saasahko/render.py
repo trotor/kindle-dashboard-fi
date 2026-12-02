@@ -64,13 +64,15 @@ def axis_step(lo: float, hi: float) -> int:
     return AXIS_STEPS[-1]
 
 
-def axis_bounds(prices: list[float | None], headroom: float = 1.0) -> tuple[int, int, int]:
+def axis_bounds(prices: list[float | None], headroom: float = 1.0, min_top: float = 0.0) -> tuple[int, int, int]:
     """(top, bottom, step) of the price axis; empty data gives (10, 0, 5).
 
-    `headroom` > 1 leaves room above the highest bar (for the expensive-hours bracket).
+    `headroom` > 1 leaves room above the highest bar (for the expensive-hours bracket);
+    the axis reaches at least `min_top` (so the price limit line is always on the chart).
     """
     vals = [p for p in prices if p is not None]
     lo, hi = (min(vals), max(vals) * headroom) if vals else (0, 0)
+    hi = max(hi, min_top)
     step = axis_step(lo, hi)
     return (*_round_out(lo, hi, step), step)
 
@@ -230,7 +232,7 @@ def _draw_chart(img: Image.Image, d: ImageDraw.ImageDraw, s: DashboardState) -> 
     prices = s.prices_today + s.prices_tomorrow
     limit = s.price_limit
     runs = expensive_runs(prices, s.now_local.hour, limit)
-    top, bottom, step = axis_bounds(prices, headroom=1.2 if runs else 1.0)
+    top, bottom, step = axis_bounds(prices, headroom=1.2 if runs else 1.0, min_top=limit * 1.2)
     y_zero = value_y(0, top, bottom)
     y_limit = value_y(limit, top, bottom) if limit > 0 else None
 
@@ -273,6 +275,8 @@ def _draw_chart(img: Image.Image, d: ImageDraw.ImageDraw, s: DashboardState) -> 
         nearest = min(abs(limit - v) for v in range(bottom, top + 1, step))
         if nearest * px_per_c >= 28:
             d.text((CHART_X0 - 10, y_limit), _num(limit), font=_font(26, True), fill=BLACK, anchor="rm")
+        d.text((CHART_X1 - 4, y_limit - 8), f"raja {_num(limit)}", font=_font(26, True), fill=BLACK,
+               anchor="rs", stroke_width=4, stroke_fill=WHITE)
 
     _draw_averages(d, s, top, bottom)
 
