@@ -232,7 +232,7 @@ def _draw_chart(img: Image.Image, d: ImageDraw.ImageDraw, s: DashboardState) -> 
     prices = s.prices_today + s.prices_tomorrow
     limit = s.price_limit
     runs = expensive_runs(prices, s.now_local.hour, limit)
-    top, bottom, step = axis_bounds(prices, headroom=1.2 if runs else 1.0, min_top=limit * 1.2)
+    top, bottom, step = axis_bounds(prices, headroom=1.2 if runs else 1.0, min_top=limit)
     y_zero = value_y(0, top, bottom)
     y_limit = value_y(limit, top, bottom) if limit > 0 else None
 
@@ -275,7 +275,8 @@ def _draw_chart(img: Image.Image, d: ImageDraw.ImageDraw, s: DashboardState) -> 
         nearest = min(abs(limit - v) for v in range(bottom, top + 1, step))
         if nearest * px_per_c >= 28:
             d.text((CHART_X0 - 10, y_limit), _num(limit), font=_font(26, True), fill=BLACK, anchor="rm")
-        d.text((CHART_X1 - 4, y_limit - 8), f"raja {_num(limit)}", font=_font(26, True), fill=BLACK,
+        ly = y_limit - 8 if y_limit - 34 >= CHART_Y0 else y_limit + 34  # below it at the top edge
+        d.text((CHART_X1 - 4, ly), f"raja {_num(limit)}", font=_font(26, True), fill=BLACK,
                anchor="rs", stroke_width=4, stroke_fill=WHITE)
 
     _draw_averages(d, s, top, bottom)

@@ -21,7 +21,7 @@ One glance tells you how cold it is outside and when to run the washing machine,
 - **The next 6 hours** and a **3-day forecast** (high and low), both with wind (m/s).
 - **Spot electricity price today and tomorrow**, hour by hour (c/kWh, Finnish VAT 25.5 % included):
   - a "now" line and the current price in large type
-  - a **price limit** (default 15 c, roughly a fixed-price contract): a dashed line ("raja 15"), always on the chart even on cheap days, the part of every upcoming bar above it hatched, and the expensive stretches labelled with their hours ("07–21 yli 15 c") and peak price
+  - a **price limit** (default 15 c, roughly a fixed-price contract): a dashed line ("raja 15"), always on the chart (the top edge on cheap days), the part of every upcoming bar above it hatched, and the expensive stretches labelled with their hours ("07–21 yli 15 c") and peak price
   - the **daily average**: a dotted line at the average price of the shown hours (today and tomorrow, "ka 7,3"), so hours below the average stand out at a glance
   - a summary on the left: tomorrow's average, highest and lowest price once published, today's before that
   - each day's **3 cheapest hours in black**. For today they are picked from the hours that are still ahead, so a cheap hour that has already passed is never suggested.
